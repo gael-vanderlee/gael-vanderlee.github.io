@@ -40,6 +40,11 @@
 // and we only freeze this short @use manifest.
 // -----------------------------------------------------------------------------
 
+:root {
+  --global-theme-color: #b85c00; // darker orange than dark mode's, for contrast on white (4.6:1)
+  --global-hover-color: #b85c00;
+}
+
 html[data-theme="dark"] {
   --global-bg-color: #121212; // slightly darker than the gem default #1c1c1d
   --global-theme-color: #f29105; // orange accent instead of the default cyan
