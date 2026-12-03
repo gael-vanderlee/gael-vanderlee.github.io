@@ -16,6 +16,21 @@
   },
   "work": [
     {
+      "name": "Terraprisma",
+      "position": "Freelance ML Engineer",
+      "location": "Remote",
+      "url": "",
+      "startDate": "2026-03-01",
+      "summary": "Early-stage geoscience startup using satellite remote sensing for mineral exploration and ESG assessment.",
+      "highlights": [
+        "Wrote the company's core satellite data processing library as sole author, turning the team's existing research methods into a tested production codebase: architecture, refactoring, scalability and geospatial processing.",
+        "Deployed it on Google Cloud, where it runs the platform's processing jobs and feeds client reports.",
+        "Covered 15+ satellite and geospatial data sources (optical, thermal, radar, hyperspectral, elevation).",
+        "Ran ML research studies on new data sources and tools, two of which are now used across the company.",
+        "Built tools for geologists and contributed full-stack features to the platform alongside the internal team."
+      ]
+    },
+    {
       "name": "University of Lille",
       "position": "PhD Candidate",
       "location": "Lille, France",
@@ -321,32 +336,17 @@
     {
       "name": "Sports",
       "icon": "fa-solid fa-mountain",
-      "keywords": [
-        "Bouldering",
-        "Sport Climbing",
-        "Jiu Jitsu",
-        "Pole Vaulting"
-      ]
+      "keywords": ["Bouldering", "Sport Climbing", "Jiu Jitsu", "Pole Vaulting"]
     },
     {
       "name": "Music",
       "icon": "fa-solid fa-music",
-      "keywords": [
-        "Trumpet player",
-        "EDM",
-        "Metal"
-      ]
+      "keywords": ["Trumpet player", "EDM", "Metal"]
     },
     {
       "name": "Hobbies",
       "icon": "fa-solid fa-camera-retro",
-      "keywords": [
-        "Photography",
-        "Woodworking",
-        "Home Labbing",
-        "Local Generative AI",
-        "Ham Radio"
-      ]
+      "keywords": ["Photography", "Woodworking", "Home Labbing", "Local Generative AI", "Ham Radio"]
     }
   ],
   "projects": [
