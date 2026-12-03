@@ -4,7 +4,8 @@ const ctx = canvas.getContext("2d");
 // Configurable variables
 const config = {
   enableDotsAnimation: true,
-  numDots: Math.round((canvas.width * canvas.height) / 500), // Number of dots
+  numDots: 0, // Maximum number of dots, set from the document size
+  blockPadding: 24, // Margin in pixels kept free of stars around text and media
   dotMinRadius: 1, // Minimum dot radius
   dotMaxRadius: 2, // Maximum dot radius
   dotMaxSpeed: 1, // Maximum dot speed
@@ -15,14 +16,20 @@ const config = {
   transparencyChange: 0.05, // Amount of change in transparency for flickering effect
   dampingFactor: 0.99, // Damping factor for slowing down the dots
   dotInterval: 5000, // Interval for creating new dots in ms
-  dotStartDelay: 180000, // Easter egg: how long to linger on a page before the first dot shows up, in ms
+  dotStartDelay: 300000, // Easter egg: how long to linger on a page before the first dot shows up, in ms
 };
 
-let dots = [];
-let mouse = { x: 0, y: 0, moved: false };
+// Debug overlay, only active with ?stars-debug in the URL: shows the area where stars
+// may appear (green) and the content rects that block them (red), and spawns stars fast
+const debugMode = new URLSearchParams(window.location.search).has("stars-debug");
+if (debugMode) {
+  config.dotStartDelay = 0;
+  config.dotInterval = 20;
+}
 
-// Get all the elements on the page
-const elements = document.body.getElementsByTagName("*");
+let dots = [];
+let rects = [];
+let mouse = { x: 0, y: 0, moved: false };
 
 function addDot() {
   if (dots.length < config.numDots) {
@@ -37,17 +44,69 @@ function addDot() {
   }
 }
 
-// Create an array to store the bounding rectangles of all visible elements
-let rects = Array.from(elements, (el) => {
-  // Check if the element is visible and contains text
-  if (el.offsetWidth !== 0 && el.offsetHeight !== 0 && el.innerText && el.innerText.trim() !== "") {
-    return el.getBoundingClientRect();
+// Visible parts of a viewport rect of el: empty if el is hidden or clipped away by an ancestor
+function visibleRect(el, rect) {
+  if (getComputedStyle(el).visibility === "hidden") return null;
+  let { left, top, right, bottom } = rect;
+  for (let node = el; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.opacity === "0") return null;
+    if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+      const clip = node.getBoundingClientRect();
+      left = Math.max(left, clip.left);
+      top = Math.max(top, clip.top);
+      right = Math.min(right, clip.right);
+      bottom = Math.min(bottom, clip.bottom);
+    }
   }
-}).filter(Boolean); // filter out undefined values
+  return right > left && bottom > top ? { left, top, right, bottom } : null;
+}
+
+// Rects of visible leaf content in document coordinates: text lines and media/controls, padded
+function measureRects() {
+  const found = [];
+  const range = document.createRange();
+  const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => (node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  while (textWalker.nextNode()) {
+    range.selectNodeContents(textWalker.currentNode);
+    const el = textWalker.currentNode.parentElement;
+    for (const rect of range.getClientRects()) found.push(visibleRect(el, rect));
+  }
+  for (const el of document.body.querySelectorAll("img, svg, video, canvas:not(#background), iframe, input, button, select, textarea")) {
+    found.push(visibleRect(el, el.getBoundingClientRect()));
+  }
+  const pad = config.blockPadding;
+  return found.filter(Boolean).map((r) => ({
+    left: r.left + window.scrollX - pad,
+    top: r.top + window.scrollY - pad,
+    right: r.right + window.scrollX + pad,
+    bottom: r.bottom + window.scrollY + pad,
+  }));
+}
+
+// Tint the allowed area green and outline the blocking rects in red
+function drawDebugOverlay() {
+  ctx.fillStyle = "rgba(0, 200, 0, 0.18)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "rgba(255, 0, 0, 0.8)";
+  for (const rect of rects) {
+    ctx.clearRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+    ctx.strokeRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+  }
+}
+
+// Fit the canvas to the document and re-measure the blocking rects
+function refreshLayout() {
+  canvas.width = document.body.scrollWidth;
+  canvas.height = document.body.scrollHeight;
+  config.numDots = debugMode ? 400 : Math.round((canvas.width * canvas.height) / 500);
+  rects = measureRects();
+}
 
 window.onload = () => {
-  canvas.width = document.body.scrollWidth; // Set canvas width to the entire document's width
-  canvas.height = document.body.scrollHeight; // Set canvas height to the entire document's height
+  refreshLayout();
 
   if (config.enableDotsAnimation) {
     // Easter egg: the sky stays empty until you have stayed on the page a while.
@@ -59,24 +118,26 @@ window.onload = () => {
     }, config.dotStartDelay);
   }
 
-  // Add event listener for window resize
-  window.addEventListener("resize", () => {
-    canvas.width = document.body.scrollWidth; // Update canvas width to the entire document's width
-    canvas.height = document.body.scrollHeight; // Update canvas height to the entire document's height
-  });
+  // Content size changes (window resize, expanding an abstract, late layout) trigger a debounced re-measure
+  let refreshTimer;
+  new ResizeObserver(() => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refreshLayout, 150);
+  }).observe(document.body);
 
   animate();
 };
 
 window.onmousemove = (e) => {
-  mouse.x = e.clientX;
-  mouse.y = e.clientY;
+  mouse.x = e.pageX;
+  mouse.y = e.pageY;
   mouse.moved = true; // Set the moved flag to true
 };
 
 function animate() {
   window.requestAnimationFrame(animate);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (debugMode) drawDebugOverlay();
 
   const mouseRepellRadiusSq = config.mouseRepellRadius * config.mouseRepellRadius;
 
