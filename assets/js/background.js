@@ -137,6 +137,8 @@ window.onmousemove = (e) => {
 function animate() {
   window.requestAnimationFrame(animate);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Dark mode easter egg: white stars would be invisible on the light theme anyway
+  if (document.documentElement.getAttribute("data-theme") !== "dark") return;
   if (debugMode) drawDebugOverlay();
 
   const mouseRepellRadiusSq = config.mouseRepellRadius * config.mouseRepellRadius;
