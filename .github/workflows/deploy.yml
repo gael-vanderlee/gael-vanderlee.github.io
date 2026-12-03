@@ -65,7 +65,8 @@ permissions:
 jobs:
   deploy:
     # available images: https://github.com/actions/runner-images#available-images
-    runs-on: ubuntu-latest
+    # TODO: move back to ubuntu-latest (26.04) once Ruby is upgraded; setup-ruby has no 3.3.5 build for 26.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
