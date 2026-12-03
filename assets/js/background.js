@@ -15,7 +15,7 @@ const config = {
   maxTransparency: 1, // Maximum transparency for flickering effect
   transparencyChange: 0.05, // Amount of change in transparency for flickering effect
   dampingFactor: 0.99, // Damping factor for slowing down the dots
-  dotInterval: 5000, // Interval for creating new dots in ms
+  fillDuration: 3600000, // Time from the first dot to a full sky, in ms; dots appear slowly, then faster
   dotStartDelay: 300000, // Easter egg: how long to linger on a page before the first dot shows up, in ms
 };
 
@@ -24,7 +24,7 @@ const config = {
 const debugMode = new URLSearchParams(window.location.search).has("stars-debug");
 if (debugMode) {
   config.dotStartDelay = 0;
-  config.dotInterval = 20;
+  config.fillDuration = 5000;
 }
 
 let dots = [];
@@ -112,9 +112,16 @@ window.onload = () => {
     // Easter egg: the sky stays empty until you have stayed on the page a while.
     // The timer is per page load, so it only rewards lingering, not browsing.
     setTimeout(() => {
-      // Add the first dot, then keep adding one every dotInterval
-      addDot();
-      setInterval(addDot, config.dotInterval);
+      // Accelerating fill: the target count grows with the square of elapsed time,
+      // so the sky starts sparse and is full after fillDuration
+      const start = Date.now();
+      const fill = () => {
+        const progress = Math.min((Date.now() - start) / config.fillDuration, 1);
+        const target = Math.max(1, Math.round(config.numDots * progress * progress));
+        while (dots.length < target) addDot();
+      };
+      fill();
+      setInterval(fill, 1000);
     }, config.dotStartDelay);
   }
 
