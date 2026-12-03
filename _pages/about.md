@@ -29,11 +29,10 @@ latest_posts:
   enabled: false
 ---
 
-I recently defended my PhD in Brain-Computer Interfaces and Virtual Reality at the University of Lille, three years spent chasing the neural signatures of vection and cybersickness through EEG caps, VR headsets, and more Python than I'd like to admit. I'm now looking for what's next, open to research and engineering roles at the intersection of BCI, XR and AI.
+I have a PhD in Brain-Computer Interfaces and Virtual Reality from the University of Lille, where I spent three years chasing the neural signatures of vection and cybersickness through EEG caps, VR headsets, and more Python than I'd like to admit. Since March 2026 I have been working with Terraprisma, a geoscience startup, applying machine learning to satellite data, from research code to production. I'm open to research and applied science roles at the intersection of BCI, XR and AI.
 
-French-born, US educated researcher, I work in the fields of Brain Computer Interfaces, Virtual Reality and Artificial Intelligence.
-I also enjoy teaching, photography, tech and climbing.
+French-born and US-educated, I also enjoy teaching, photography, tech and climbing.
 
-Here you will find information about my [professional experience](/cv), [publications](/publications), and [public GitHub repositories](/repositories).
+Here you will find my [professional experience](/cv), [publications](/publications), and [public GitHub repositories](/repositories).
 
 [//]: #(Additionally, useful information can be found on my [blog]&#40;/blog&#41;.)
